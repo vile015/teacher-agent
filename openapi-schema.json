@@ -1,0 +1,183 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Teacher API",
+    "description": "Japanese language lesson teaching API powered by PDF extraction and AI",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Teacher Agent",
+      "url": "Enter your URL here "
+    }
+  },
+  "servers": [
+    {
+      "url": "Enter your server URL here",
+      "description": "Production API"
+    }
+  ],
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "paths": {
+    "/teacher/lesson": {
+      "post": {
+        "summary": "Teach a Japanese lesson",
+        "description": "Extracts content from a PDF lesson file and provides an AI-powered explanation based on the student's question",
+        "operationId": "teachLesson",
+        "tags": ["Teacher"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["level", "category", "pdf", "lesson", "question"],
+                "properties": {
+                  "level": {
+                    "type": "string",
+                    "description": "Japanese level (e.g., 'n4', 'n3', 'n2', 'n1')",
+                    "example": "n4"
+                  },
+                  "category": {
+                    "type": "string",
+                    "description": "PDF category folder (e.g., 'n4_lessons', 'n4_kanji')",
+                    "example": "n4_lessons"
+                  },
+                  "pdf": {
+                    "type": "string",
+                    "description": "PDF filename to extract (e.g., 'Japanese_Language_1.pdf')",
+                    "example": "Japanese_Language_1.pdf"
+                  },
+                  "lesson": {
+                    "type": "integer",
+                    "description": "Lesson number",
+                    "example": 1
+                  },
+                  "question": {
+                    "type": "string",
+                    "description": "What the student wants to learn or understand",
+                    "example": "Explain the grammar rules in this lesson with examples"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lesson explanation successfully generated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "answer": {
+                      "type": "string",
+                      "description": "AI-generated lesson explanation"
+                    },
+                    "lesson": {
+                      "type": "integer",
+                      "description": "The lesson number requested"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid API key"
+          },
+          "500": {
+            "description": "Server error - PDF extraction failed"
+          }
+        }
+      }
+    },
+    "/teacher/list": {
+      "get": {
+        "summary": "List available PDFs in a category",
+        "description": "Returns a list of PDF files available in a specific lesson category",
+        "operationId": "listPdfs",
+        "tags": ["Teacher"],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "n4_lessons"
+            },
+            "description": "Category folder name to list PDFs from"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of PDFs in the category",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "category": {
+                      "type": "string"
+                    },
+                    "pdfs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "List of PDF filenames"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid API key"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "API Health Check",
+        "description": "Check if the API is running",
+        "operationId": "healthCheck",
+        "tags": ["Health"],
+        "responses": {
+          "200": {
+            "description": "API is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {},
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ApiKey",
+        "description": "API Key for authentication"
+      }
+    }
+  }
+}

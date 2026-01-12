@@ -1,0 +1,31 @@
+services:
+  mcp:
+    build: ./mcp
+    container_name: mcp
+    ports:
+      - "3333:3333"
+    volumes:
+      - /srv/data/japanese_pdfs:/data/japanese_pdfs:ro
+    restart: unless-stopped
+
+  api:
+    build: ./api
+    container_name: teacher_api
+    ports:
+      - "3000:3000"
+    environment:
+      - MCP_URL=http://mcp:3333
+      - API_KEY=${API_KEY:-change-me}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-change-me}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-mini}
+    restart: unless-stopped
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    restart: unless-stopped
+    volumes:
+      - /srv/data/cloudflared:/home/nonroot/.cloudflared
+    command: tunnel --config /home/nonroot/.cloudflared/config.yml run
+    networks:
+      - default
